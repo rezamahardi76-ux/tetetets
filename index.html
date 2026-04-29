@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Portofolio sederhana Reza Mahardi — web developer." />
+  <title>Reza Mahardi · Portofolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand">Reza<span>.</span></a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#about">Tentang</a></li>
+          <li><a href="#projects">Proyek</a></li>
+          <li><a href="#skills">Skill</a></li>
+          <li><a href="#contact">Kontak</a></li>
+        </ul>
+      </nav>
+      <button id="themeToggle" class="theme-toggle" aria-label="Ganti tema">
+        <span class="theme-icon">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <p class="eyebrow">Halo, saya</p>
+          <h1>Reza Mahardi</h1>
+          <h2 class="subtitle">Web Developer &amp; Mahasiswa</h2>
+          <p class="lead">
+            Saya senang membangun antarmuka web yang bersih, responsif, dan
+            menyenangkan untuk digunakan. Selamat datang di portofolio saya.
+          </p>
+          <div class="cta-row">
+            <a href="#projects" class="btn btn-primary">Lihat Proyek</a>
+            <a href="#contact" class="btn btn-ghost">Hubungi Saya</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="blob"></div>
+          <div class="avatar">RM</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <div class="container">
+        <h2 class="section-title">Tentang Saya</h2>
+        <div class="about-grid">
+          <p>
+            Saya seorang pengembang web yang berfokus pada front-end. Saya
+            mempelajari HTML, CSS, JavaScript, serta framework modern seperti
+            React. Selain coding, saya juga tertarik dengan desain UI/UX dan
+            optimasi performa web.
+          </p>
+          <ul class="quick-facts">
+            <li><strong>Lokasi:</strong> Indonesia</li>
+            <li><strong>Fokus:</strong> Front-end Development</li>
+            <li><strong>Status:</strong> Terbuka untuk kolaborasi</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="section section-alt">
+      <div class="container">
+        <h2 class="section-title">Proyek Pilihan</h2>
+        <div class="project-grid">
+          <article class="card">
+            <div class="card-thumb thumb-1"></div>
+            <h3>Aplikasi To-Do</h3>
+            <p>Aplikasi pencatat tugas sederhana dengan penyimpanan lokal di browser.</p>
+            <div class="tags">
+              <span>HTML</span><span>CSS</span><span>JavaScript</span>
+            </div>
+            <a href="#" class="card-link">Lihat detail →</a>
+          </article>
+
+          <article class="card">
+            <div class="card-thumb thumb-2"></div>
+            <h3>Landing Page Bisnis</h3>
+            <p>Halaman promosi produk responsif dengan animasi halus dan SEO dasar.</p>
+            <div class="tags">
+              <span>HTML</span><span>Tailwind</span><span>JS</span>
+            </div>
+            <a href="#" class="card-link">Lihat detail →</a>
+          </article>
+
+          <article class="card">
+            <div class="card-thumb thumb-3"></div>
+            <h3>Dashboard Cuaca</h3>
+            <p>Menampilkan informasi cuaca real-time dari API publik dengan grafik sederhana.</p>
+            <div class="tags">
+              <span>React</span><span>API</span><span>CSS</span>
+            </div>
+            <a href="#" class="card-link">Lihat detail →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills" class="section">
+      <div class="container">
+        <h2 class="section-title">Skill</h2>
+        <div class="skills-grid">
+          <div class="skill"><span>HTML5</span><div class="bar"><i style="width:95%"></i></div></div>
+          <div class="skill"><span>CSS3</span><div class="bar"><i style="width:90%"></i></div></div>
+          <div class="skill"><span>JavaScript</span><div class="bar"><i style="width:80%"></i></div></div>
+          <div class="skill"><span>React</span><div class="bar"><i style="width:70%"></i></div></div>
+          <div class="skill"><span>Git &amp; GitHub</span><div class="bar"><i style="width:75%"></i></div></div>
+          <div class="skill"><span>UI/UX Basic</span><div class="bar"><i style="width:65%"></i></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section section-alt">
+      <div class="container">
+        <h2 class="section-title">Kontak</h2>
+        <p class="contact-lead">Tertarik bekerja sama atau sekadar menyapa? Kirim pesan!</p>
+        <form id="contactForm" class="contact-form" novalidate>
+          <div class="field">
+            <label for="name">Nama</label>
+            <input id="name" name="name" type="text" required placeholder="Nama lengkap" />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" required placeholder="email@contoh.com" />
+          </div>
+          <div class="field">
+            <label for="message">Pesan</label>
+            <textarea id="message" name="message" rows="5" required placeholder="Tulis pesan di sini..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Kirim Pesan</button>
+          <p id="formStatus" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="socials">
+          <a href="https://github.com/rezamahardi76-ux" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="mailto:rezamahardi76@gmail.com">Email</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© <span id="year"></span> Reza Mahardi. Dibuat dengan ❤ menggunakan HTML, CSS, dan JS.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
