@@ -4,10 +4,13 @@ import { Starfield } from "./components/Starfield";
 import { Header } from "./components/Header";
 import { FilterBar } from "./components/FilterBar";
 import { EarthGlobe } from "./components/EarthGlobe";
+import type { RadioGlobeMarker } from "./components/EarthGlobe";
 import { EventList } from "./components/EventList";
 import { StatsHud } from "./components/StatsHud";
 import { DetailPanel } from "./components/DetailPanel";
+import { RadioDock } from "./components/RadioDock";
 import { useEonetEvents } from "./hooks/useEonetEvents";
+import { useRadio } from "./hooks/useRadio";
 import { getEventPoint } from "./api/eonet";
 
 export default function App(): React.ReactElement {
@@ -17,6 +20,9 @@ export default function App(): React.ReactElement {
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [autoRotate, setAutoRotate] = useState(true);
+  const [showRadioLayer, setShowRadioLayer] = useState(true);
+  const [radioOpen, setRadioOpen] = useState(false);
+  const radio = useRadio();
 
   // Keep only events with a usable point/polygon and apply filters.
   const usableEvents = useMemo(
@@ -69,6 +75,17 @@ export default function App(): React.ReactElement {
     setSelectedId(null);
   }, []);
 
+  const handleSelectCountry = useCallback(
+    (marker: RadioGlobeMarker | null) => {
+      if (!marker) return;
+      radio.setSelectedCountry({ iso2: marker.iso2, name: marker.name });
+      radio.setQuery("");
+      setRadioOpen(true);
+      setAutoRotate(false);
+    },
+    [radio],
+  );
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-cosmos-900 text-white">
       <Starfield />
@@ -100,6 +117,10 @@ export default function App(): React.ReactElement {
               selectedId={selectedId}
               onSelect={handleSelect}
               autoRotate={autoRotate}
+              radioCountries={radio.countries}
+              selectedCountryIso2={radio.selectedCountry?.iso2 ?? null}
+              onSelectCountry={handleSelectCountry}
+              showRadioLayer={showRadioLayer}
             />
 
             <GlobeOverlay
@@ -108,6 +129,9 @@ export default function App(): React.ReactElement {
               total={filteredEvents.length}
               autoRotate={autoRotate}
               onToggleRotate={() => setAutoRotate((r) => !r)}
+              showRadioLayer={showRadioLayer}
+              onToggleRadio={() => setShowRadioLayer((r) => !r)}
+              radioCountryCount={radio.countries.length}
             />
           </div>
 
@@ -137,6 +161,28 @@ export default function App(): React.ReactElement {
       </main>
 
       <DetailPanel event={selectedEvent} onClose={handleClose} />
+
+      <RadioDock
+        open={radioOpen}
+        setOpen={setRadioOpen}
+        stations={radio.stations}
+        current={radio.current}
+        status={radio.status}
+        errorMessage={radio.errorMessage}
+        catalogueLoading={radio.catalogueLoading}
+        catalogueError={radio.catalogueError}
+        query={radio.query}
+        setQuery={radio.setQuery}
+        selectedCountry={radio.selectedCountry}
+        setSelectedCountry={radio.setSelectedCountry}
+        refreshCatalogue={radio.refreshCatalogue}
+        volume={radio.volume}
+        setVolume={radio.setVolume}
+        play={radio.play}
+        toggle={radio.toggle}
+        next={radio.next}
+        prev={radio.prev}
+      />
     </div>
   );
 }
@@ -147,6 +193,9 @@ interface GlobeOverlayProps {
   total: number;
   autoRotate: boolean;
   onToggleRotate: () => void;
+  showRadioLayer: boolean;
+  onToggleRadio: () => void;
+  radioCountryCount: number;
 }
 
 function GlobeOverlay({
@@ -155,6 +204,9 @@ function GlobeOverlay({
   total,
   autoRotate,
   onToggleRotate,
+  showRadioLayer,
+  onToggleRadio,
+  radioCountryCount,
 }: GlobeOverlayProps): React.ReactElement {
   return (
     <>
@@ -170,6 +222,22 @@ function GlobeOverlay({
       </div>
 
       <div className="absolute right-4 top-4 flex items-center gap-2 sm:right-5 sm:top-5">
+        <button
+          type="button"
+          onClick={onToggleRadio}
+          className={
+            "glass pointer-events-auto inline-flex items-center gap-2 rounded-full px-3 py-2 text-[11px] font-medium uppercase tracking-wider transition hover:text-white " +
+            (showRadioLayer
+              ? "text-nebula-cyan ring-1 ring-nebula-cyan/40"
+              : "text-white/55")
+          }
+          title={
+            showRadioLayer ? "Hide radio layer" : "Show radio layer"
+          }
+        >
+          <span aria-hidden>📻</span>
+          Radio {radioCountryCount > 0 && `· ${radioCountryCount}`}
+        </button>
         <button
           type="button"
           onClick={onToggleRotate}
