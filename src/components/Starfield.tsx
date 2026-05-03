@@ -112,9 +112,9 @@ export function Starfield(): React.ReactElement {
         height / 2,
         Math.max(width, height) * 0.7,
       );
-      grad.addColorStop(0, "rgba(124, 77, 255, 0.08)");
-      grad.addColorStop(0.6, "rgba(25, 245, 255, 0.04)");
-      grad.addColorStop(1, "rgba(3, 3, 10, 0)");
+      grad.addColorStop(0, "rgba(25, 245, 255, 0.025)");
+      grad.addColorStop(0.6, "rgba(255, 255, 255, 0.012)");
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, height);
 
@@ -133,10 +133,9 @@ export function Starfield(): React.ReactElement {
 
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
-        const hue = 220 + Math.sin(s.twinklePhase * 0.4) * 40;
-        ctx.fillStyle = `hsla(${hue}, 90%, 85%, ${a})`;
-        ctx.shadowBlur = r * 6;
-        ctx.shadowColor = `hsla(${hue}, 90%, 80%, ${a * 0.6})`;
+        ctx.fillStyle = `hsla(0, 0%, 100%, ${a})`;
+        ctx.shadowBlur = r * 4;
+        ctx.shadowColor = `hsla(0, 0%, 100%, ${a * 0.4})`;
         ctx.fill();
       }
       ctx.shadowBlur = 0;
@@ -160,8 +159,8 @@ export function Starfield(): React.ReactElement {
           s.y - s.vy * tailLen * 0.04,
         );
         grad2.addColorStop(0, `rgba(255,255,255,${0.95 * (1 - t)})`);
-        grad2.addColorStop(0.4, `rgba(124,77,255,${0.7 * (1 - t)})`);
-        grad2.addColorStop(1, "rgba(124,77,255,0)");
+        grad2.addColorStop(0.4, `rgba(25,245,255,${0.6 * (1 - t)})`);
+        grad2.addColorStop(1, "rgba(255,255,255,0)");
         ctx.strokeStyle = grad2;
         ctx.lineWidth = 2;
         ctx.beginPath();

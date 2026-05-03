@@ -15,16 +15,14 @@ export function EventList({
   onSelect,
 }: EventListProps): React.ReactElement {
   return (
-    <div className="glass flex h-full flex-col overflow-hidden rounded-2xl">
-      <div className="flex items-center justify-between border-b border-white/5 px-4 py-3">
-        <h2 className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/55">
-          Live Events
-        </h2>
-        <span className="font-mono text-xs text-white/65">
-          {events.length}
+    <div className="frame flex h-full flex-col overflow-hidden">
+      <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5">
+        <h2 className="label-mono">// event_feed</h2>
+        <span className="font-mono text-[10px] tracking-[0.22em] text-white">
+          {events.length.toString().padStart(3, "0")}
         </span>
       </div>
-      <div className="flex-1 overflow-y-auto px-2 py-2">
+      <div className="flex-1 overflow-y-auto">
         <AnimatePresence initial={false}>
           {events.length === 0 ? (
             <EmptyState />
@@ -68,47 +66,42 @@ function EventRow({
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -24 }}
       transition={{ duration: 0.25, delay: Math.min(index * 0.02, 0.4) }}
-      whileHover={{ x: 4 }}
       onClick={() => onSelect(event)}
+      className={
+        "group flex w-full items-start gap-3 border-b border-white/[0.05] px-4 py-3 text-left transition hover:bg-white/[0.03] " +
+        (isActive ? "bg-white/[0.05]" : "")
+      }
       style={
         isActive
-          ? {
-              backgroundColor: "rgba(255,255,255,0.05)",
-              boxShadow: `0 0 0 1px ${meta.color}`,
-            }
+          ? { boxShadow: "inset 2px 0 0 0 #19f5ff" }
           : undefined
       }
-      className="group mb-1.5 flex w-full items-start gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left transition hover:bg-white/[0.04]"
     >
       <span
         aria-hidden
-        className="pulse-dot mt-1.5 shrink-0"
-        style={{ color: meta.color, backgroundColor: meta.color }}
+        className="mt-1 inline-block h-2 w-2 shrink-0 rounded-full"
+        style={{ background: isActive ? "#19f5ff" : "#a8a8a8" }}
       />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <span className="text-xs leading-none">{meta.emoji}</span>
-          <span
-            className="font-mono text-[10px] uppercase tracking-[0.18em]"
-            style={{ color: meta.color }}
-          >
-            {meta.label}
+        <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-ash-300">
+          <span aria-hidden className="opacity-90">
+            {meta.emoji}
           </span>
+          <span className="text-white">{meta.label}</span>
+          <span className="text-ash-400">·</span>
+          <span>{formatDate(pt?.date ?? event.geometry[0]?.date)}</span>
         </div>
-        <p className="mt-1 line-clamp-2 text-sm font-medium text-white/90">
+        <p className="mt-1 line-clamp-2 text-sm font-medium text-white">
           {event.title}
         </p>
-        <div className="mt-1 flex items-center gap-2 font-mono text-[10px] text-white/45">
-          <span>{formatDate(pt?.date ?? event.geometry[0]?.date)}</span>
-          {pt && (
-            <span>
-              {pt.lat.toFixed(2)}°, {pt.lng.toFixed(2)}°
-            </span>
-          )}
-        </div>
+        {pt && (
+          <p className="mt-1 font-mono text-[10px] tracking-wider text-ash-400">
+            {pt.lat.toFixed(2)}°, {pt.lng.toFixed(2)}°
+          </p>
+        )}
       </div>
-      <span className="mt-1 text-white/30 transition group-hover:translate-x-0.5 group-hover:text-white/70">
-        →
+      <span className="mt-1 font-mono text-[10px] text-white/30 transition group-hover:translate-x-0.5 group-hover:text-signal-cyan">
+        »
       </span>
     </motion.button>
   );
@@ -117,10 +110,12 @@ function EventRow({
 function EmptyState(): React.ReactElement {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-2 px-6 py-10 text-center">
-      <span className="text-3xl">🛰️</span>
+      <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ash-300">
+        // no_signal
+      </span>
       <p className="text-sm text-white/70">No events match your filters.</p>
-      <p className="font-mono text-[10px] uppercase tracking-wider text-white/40">
-        Try clearing the search or selecting a different category.
+      <p className="font-mono text-[10px] uppercase tracking-wider text-ash-400">
+        Clear search or pick another category.
       </p>
     </div>
   );
@@ -133,6 +128,5 @@ function formatDate(iso: string | undefined): string {
   return d.toLocaleDateString(undefined, {
     month: "short",
     day: "2-digit",
-    year: "numeric",
   });
 }

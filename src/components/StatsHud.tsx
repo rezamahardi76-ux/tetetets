@@ -23,13 +23,12 @@ export function StatsHud({ events }: StatsHudProps): React.ReactElement {
   const topMeta = top ? getCategoryMeta(top[0]) : null;
 
   return (
-    <div className="grid grid-cols-3 gap-2 sm:gap-3">
-      <Stat label="Total events" value={total} accent="#7c4dff" />
-      <Stat label="Data sources" value={sources.size} accent="#19f5ff" />
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
+      <Stat label="// total_events" value={total} signal />
+      <Stat label="// data_sources" value={sources.size} />
       <Stat
-        label={topMeta ? `Top · ${topMeta.label}` : "Top category"}
+        label={topMeta ? `// top · ${topMeta.label}` : "// top_category"}
         value={top ? top[1] : 0}
-        accent={topMeta?.color ?? "#ff5fa2"}
       />
     </div>
   );
@@ -38,10 +37,10 @@ export function StatsHud({ events }: StatsHudProps): React.ReactElement {
 interface StatProps {
   label: string;
   value: number;
-  accent: string;
+  signal?: boolean;
 }
 
-function Stat({ label, value, accent }: StatProps): React.ReactElement {
+function Stat({ label, value, signal = false }: StatProps): React.ReactElement {
   const mv = useMotionValue(0);
   const display = useTransform(mv, (v) => Math.round(v).toLocaleString());
 
@@ -55,24 +54,52 @@ function Stat({ label, value, accent }: StatProps): React.ReactElement {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="glass relative overflow-hidden rounded-2xl px-3 py-3 sm:px-4"
+      className="frame relative overflow-hidden px-4 py-3"
     >
       <span
         aria-hidden
-        className="absolute inset-x-0 -top-px h-px"
-        style={{
-          background: `linear-gradient(90deg, transparent, ${accent}, transparent)`,
-        }}
+        className={
+          "absolute inset-x-0 top-0 h-px " +
+          (signal ? "bg-signal-cyan/70" : "bg-white/15")
+        }
       />
-      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
-        {label}
-      </p>
+      <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em]">
+        <span className={signal ? "text-signal-cyan" : "text-ash-300"}>
+          {label}
+        </span>
+        <BarMeter ratio={Math.min(1, value / 400)} signal={signal} />
+      </div>
       <motion.p
-        className="mt-1 font-display text-2xl font-semibold tabular-nums sm:text-3xl"
-        style={{ color: accent }}
+        className="mt-1 font-display text-3xl font-semibold tabular-nums text-white sm:text-4xl"
       >
         {display}
       </motion.p>
     </motion.div>
+  );
+}
+
+function BarMeter({
+  ratio,
+  signal,
+}: {
+  ratio: number;
+  signal: boolean;
+}): React.ReactElement {
+  const steps = 12;
+  const filled = Math.max(1, Math.round(ratio * steps));
+  return (
+    <span className="bar-meter">
+      {Array.from({ length: steps }).map((_, i) => (
+        <i
+          key={i}
+          className={i < filled ? "" : "dim"}
+          style={
+            i < filled && signal
+              ? { background: "#19f5ff" }
+              : undefined
+          }
+        />
+      ))}
+    </span>
   );
 }

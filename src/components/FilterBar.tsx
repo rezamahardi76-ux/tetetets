@@ -22,49 +22,53 @@ export function FilterBar({
   counts,
   total,
 }: FilterBarProps): React.ReactElement {
+  const max = Math.max(1, ...Object.values(counts));
   return (
     <motion.div
-      initial={{ opacity: 0, y: -16 }}
+      initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.15 }}
-      className="glass relative z-20 flex flex-col gap-3 rounded-2xl px-3 py-3 sm:px-4"
+      className="frame relative z-20 flex flex-col gap-3 px-3 py-3 sm:px-4"
     >
-      <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] pb-2">
+        <span className="label-mono text-white/70">// filter_grid</span>
+        <span className="font-mono text-[10px] tracking-[0.22em] text-white/55">
+          {total.toString().padStart(3, "0")} live
+        </span>
+      </div>
+
+      <label className="flex items-center gap-2">
         <SearchIcon />
         <input
           type="search"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
-          placeholder="Search events… e.g. typhoon, fire, volcano"
-          className="w-full bg-transparent font-mono text-xs uppercase tracking-wider text-white/85 outline-none placeholder:text-white/30"
+          placeholder="search:: typhoon, fire, volcano…"
+          className="w-full bg-transparent font-mono text-xs uppercase tracking-[0.18em] text-white outline-none placeholder:text-ash-400"
           aria-label="Search EONET events"
         />
-        <span className="rounded-full border border-white/10 px-2 py-0.5 font-mono text-[10px] tracking-wider text-white/55">
-          {total} live
-        </span>
-      </div>
+      </label>
 
-      <div className="-mx-1 flex gap-1.5 overflow-x-auto pb-1">
-        <CategoryChip
-          color="#7c4dff"
-          glow="rgba(124,77,255,0.55)"
-          label="All"
-          emoji="🌍"
-          isActive={active === null}
+      <div className="-mx-1 flex flex-col gap-1.5">
+        <CategoryRow
+          label="All categories"
+          emoji="◎"
           count={total}
+          ratio={1}
+          isActive={active === null}
           onClick={() => onChange(null)}
         />
         {categories.map((cat) => {
           const meta = getCategoryMeta(cat.id);
+          const count = counts[cat.id] ?? 0;
           return (
-            <CategoryChip
+            <CategoryRow
               key={cat.id}
-              color={meta.color}
-              glow={meta.glow}
               label={cat.title}
               emoji={meta.emoji}
+              count={count}
+              ratio={count / max}
               isActive={active === cat.id}
-              count={counts[cat.id] ?? 0}
               onClick={() => onChange(active === cat.id ? null : cat.id)}
             />
           );
@@ -74,61 +78,76 @@ export function FilterBar({
   );
 }
 
-interface ChipProps {
-  color: string;
-  glow: string;
+interface RowProps {
   label: string;
   emoji: string;
-  isActive: boolean;
   count: number;
+  ratio: number;
+  isActive: boolean;
   onClick: () => void;
 }
 
-function CategoryChip({
-  color,
-  glow,
+function CategoryRow({
   label,
   emoji,
-  isActive,
   count,
+  ratio,
+  isActive,
   onClick,
-}: ChipProps): React.ReactElement {
+}: RowProps): React.ReactElement {
   return (
     <button
       type="button"
       onClick={onClick}
-      style={
-        isActive
-          ? {
-              borderColor: color,
-              backgroundColor: "rgba(255,255,255,0.04)",
-              boxShadow: `0 0 0 1px ${color}, 0 0 24px ${glow}`,
-            }
-          : { borderColor: "rgba(255,255,255,0.1)" }
+      className={
+        "group flex w-full items-center gap-3 border px-3 py-1.5 text-left font-mono text-[11px] uppercase tracking-[0.16em] transition " +
+        (isActive
+          ? "border-signal-cyan/60 bg-signal-cyan/[0.06] text-white"
+          : "border-transparent text-ash-200 hover:border-white/[0.12] hover:bg-white/[0.03] hover:text-white")
       }
-      className="group relative flex shrink-0 items-center gap-1.5 rounded-full border bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white/80 transition hover:bg-white/[0.08]"
     >
-      <span aria-hidden className="text-base leading-none">
+      <span aria-hidden className="text-sm leading-none opacity-80">
         {emoji}
       </span>
-      <span className="whitespace-nowrap">{label}</span>
-      <span
-        className="ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-mono tracking-wider"
-        style={{
-          color,
-          backgroundColor: "rgba(255,255,255,0.06)",
-        }}
-      >
-        {count}
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      <BarMeter ratio={ratio} active={isActive} />
+      <span className="w-9 shrink-0 text-right tabular-nums text-white">
+        {count.toString().padStart(3, "0")}
       </span>
     </button>
+  );
+}
+
+function BarMeter({
+  ratio,
+  active,
+}: {
+  ratio: number;
+  active: boolean;
+}): React.ReactElement {
+  const steps = 14;
+  const filled = Math.max(1, Math.round(ratio * steps));
+  return (
+    <span className="bar-meter shrink-0">
+      {Array.from({ length: steps }).map((_, i) => (
+        <i
+          key={i}
+          className={i < filled ? "" : "dim"}
+          style={
+            i < filled && active
+              ? { background: "#19f5ff" }
+              : undefined
+          }
+        />
+      ))}
+    </span>
   );
 }
 
 function SearchIcon(): React.ReactElement {
   return (
     <svg
-      className="h-4 w-4 shrink-0 text-white/40"
+      className="h-3.5 w-3.5 shrink-0 text-ash-300"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

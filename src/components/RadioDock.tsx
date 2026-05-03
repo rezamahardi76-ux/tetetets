@@ -1,9 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import type { RadioStation } from "../api/radio";
-import type {
-  RadioCountrySelection,
-  RadioStatus,
-} from "../hooks/useRadio";
+import type { RadioCountrySelection, RadioStatus } from "../hooks/useRadio";
 
 interface RadioDockProps {
   open: boolean;
@@ -53,7 +50,7 @@ export function RadioDock(props: RadioDockProps): React.ReactElement {
   const toggleOpen = (): void => setOpen((o) => !o);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-2 pb-2 sm:px-4 sm:pb-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-7 z-30 flex justify-center px-2 sm:px-4 sm:bottom-9">
       <motion.div
         initial={{ y: 80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -128,14 +125,15 @@ function PlayerBar({
 }: PlayerBarProps): React.ReactElement {
   const isActive = status === "playing";
   return (
-    <div className="glass-strong relative flex items-center gap-3 overflow-hidden rounded-2xl px-3 py-2.5 sm:px-4">
+    <div className="frame-strong relative flex items-center gap-3 px-3 py-2.5 sm:px-4">
+      {/* top hairline */}
       <span
         aria-hidden
-        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-nebula-cyan/60 to-transparent"
+        className="absolute inset-x-0 top-0 h-px bg-signal-cyan/40"
       />
 
       {/* Album artwork / equalizer */}
-      <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-cosmos-700 sm:h-14 sm:w-14">
+      <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden border border-white/15 bg-black sm:h-14 sm:w-14">
         {current?.favicon ? (
           <img
             src={current.favicon}
@@ -143,12 +141,12 @@ function PlayerBar({
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).style.display = "none";
             }}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover grayscale"
           />
         ) : null}
         <div
           aria-hidden
-          className="absolute inset-0 bg-gradient-to-br from-nebula-purple/60 via-cosmos-700 to-nebula-cyan/40 mix-blend-overlay"
+          className="absolute inset-0 bg-gradient-to-br from-black/0 via-black/0 to-black/80"
         />
         <Equalizer active={isActive} />
       </div>
@@ -160,14 +158,14 @@ function PlayerBar({
         className="group min-w-0 flex-1 text-left"
         title="Browse stations"
       >
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-nebula-cyan/85">
-          {statusLabel(status)} · cosmic radio
+        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-signal-cyan/85">
+          // {statusLabel(status)} · cosmic_radio
           {selectedCountry ? ` · ${selectedCountry.name}` : ""}
         </p>
         <p className="truncate text-sm font-semibold text-white">
           {current ? current.name : "Klik pin 📻 di globe atau buka browser"}
         </p>
-        <p className="truncate font-mono text-[10px] text-white/45">
+        <p className="truncate font-mono text-[10px] text-ash-300">
           {current
             ? formatStationMeta(current)
             : `${isBrowseOpen ? "Tutup" : "Buka"} browser stasiun`}
@@ -177,7 +175,7 @@ function PlayerBar({
       {/* Controls */}
       <div className="flex items-center gap-1">
         <IconButton title="Previous" onClick={onPrev} disabled={!current}>
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor">
             <path d="M6 6h2v12H6zM20 6v12L9 12z" />
           </svg>
         </IconButton>
@@ -185,7 +183,7 @@ function PlayerBar({
           type="button"
           onClick={onToggle}
           disabled={!current}
-          className="relative flex h-10 w-10 items-center justify-center rounded-full bg-cosmic-gradient bg-[length:200%_200%] text-cosmos-900 shadow-glow transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50"
+          className="relative flex h-10 w-10 items-center justify-center border border-signal-cyan/40 bg-black text-white transition hover:border-signal-cyan hover:bg-signal-cyan/10 disabled:cursor-not-allowed disabled:opacity-50"
           title={isActive ? "Pause" : "Play"}
         >
           {status === "loading" ? (
@@ -200,8 +198,8 @@ function PlayerBar({
             </svg>
           ) : isActive ? (
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
-              <rect x="6" y="5" width="4" height="14" rx="1" />
-              <rect x="14" y="5" width="4" height="14" rx="1" />
+              <rect x="6" y="5" width="4" height="14" />
+              <rect x="14" y="5" width="4" height="14" />
             </svg>
           ) : (
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
@@ -210,7 +208,7 @@ function PlayerBar({
           )}
         </button>
         <IconButton title="Next" onClick={onNext} disabled={!current}>
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor">
             <path d="M16 6h2v12h-2zM4 6v12l11-6z" />
           </svg>
         </IconButton>
@@ -227,16 +225,16 @@ function PlayerBar({
           value={volume}
           onChange={(e) => setVolume(Number(e.target.value))}
           aria-label="Volume"
-          className="h-1 w-20 cursor-pointer appearance-none rounded-full bg-white/15 accent-nebula-cyan"
+          className="h-[2px] w-20 cursor-pointer appearance-none bg-white/15 accent-signal-cyan"
         />
       </div>
 
-      {/* Browse toggle (mobile) */}
+      {/* Browse toggle */}
       <IconButton
         title={isBrowseOpen ? "Hide stations" : "Browse stations"}
         onClick={onOpen}
       >
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
+        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor">
           {isBrowseOpen ? (
             <path d="M6 9l6 6 6-6H6z" />
           ) : (
@@ -246,7 +244,7 @@ function PlayerBar({
       </IconButton>
 
       {errorMessage && (
-        <span className="absolute inset-x-3 -top-7 truncate rounded-md border border-nebula-pink/40 bg-cosmos-900/80 px-2 py-1 text-center font-mono text-[10px] uppercase tracking-wider text-nebula-pink">
+        <span className="absolute inset-x-3 -top-7 truncate border border-signal-red/50 bg-black px-2 py-1 text-center font-mono text-[10px] uppercase tracking-[0.22em] text-signal-red">
           {errorMessage}
         </span>
       )}
@@ -299,25 +297,25 @@ function BrowsePanel({
       animate={{ y: 0, opacity: 1 }}
       exit={{ y: 24, opacity: 0 }}
       transition={{ duration: 0.25 }}
-      className="glass-strong mb-2 flex max-h-[60vh] flex-col overflow-hidden rounded-2xl"
+      className="frame-strong mb-2 flex max-h-[60vh] flex-col overflow-hidden"
     >
-      <div className="flex items-center justify-between border-b border-white/5 px-4 py-3">
+      <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-nebula-cyan">
-            Cosmic Radio · radio-browser.info
+          <p className="font-mono text-[10px] uppercase tracking-[0.32em] text-signal-cyan">
+            // cosmic_radio
           </p>
-          <p className="mt-0.5 text-sm text-white/80">
-            {loading ? "Mencari frekuensi…" : `${stations.length} stasiun`}
+          <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.22em] text-white">
+            {loading ? "scanning frequencies…" : `${stations.length} stations`}
           </p>
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close radio browser"
-          className="rounded-full border border-white/10 bg-white/[0.05] p-2 text-white/70 transition hover:bg-white/10 hover:text-white"
+          className="border border-white/15 bg-black p-2 text-white/70 transition hover:border-signal-cyan/60 hover:text-white"
         >
           <svg
-            className="h-4 w-4"
+            className="h-3.5 w-3.5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -331,12 +329,12 @@ function BrowsePanel({
         </button>
       </div>
 
-      <div className="border-b border-white/5 px-4 py-3">
+      <div className="border-b border-white/[0.06] px-4 py-3">
         {selectedCountry && (
-          <div className="mb-2 flex items-center justify-between rounded-xl border border-nebula-cyan/40 bg-nebula-cyan/5 px-3 py-2">
+          <div className="mb-2 flex items-center justify-between border border-signal-cyan/40 bg-signal-cyan/[0.04] px-3 py-2">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-nebula-cyan">
-                Filter negara
+              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-signal-cyan">
+                // filter_country
               </p>
               <p className="text-sm font-medium text-white">
                 {selectedCountry.name}
@@ -345,26 +343,26 @@ function BrowsePanel({
             <button
               type="button"
               onClick={() => setSelectedCountry(null)}
-              className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] uppercase tracking-wider text-white/70 transition hover:bg-white/[0.08] hover:text-white"
+              className="border border-white/15 bg-black px-2 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-white/70 transition hover:border-signal-cyan/60 hover:text-white"
             >
               clear
             </button>
           </div>
         )}
-        <div className="glass flex items-center gap-2 rounded-full px-3 py-2">
+        <div className="flex items-center gap-2 border border-white/15 bg-black px-3 py-2">
           <SearchIcon />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari nama stasiun, genre, atau negara…"
-            className="w-full bg-transparent font-mono text-xs uppercase tracking-wider text-white/85 outline-none placeholder:text-white/30"
+            placeholder="search:: name, genre, country…"
+            className="w-full bg-transparent font-mono text-xs uppercase tracking-[0.18em] text-white outline-none placeholder:text-ash-400"
             aria-label="Search radio stations"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="text-xs text-white/40 hover:text-white"
+              className="font-mono text-xs text-ash-300 transition hover:text-white"
               aria-label="Clear search"
             >
               ×
@@ -373,7 +371,7 @@ function BrowsePanel({
           <button
             type="button"
             onClick={refreshCatalogue}
-            className="text-white/40 transition hover:text-white"
+            className="text-ash-300 transition hover:text-white"
             aria-label="Refresh"
             title="Refresh"
           >
@@ -399,7 +397,7 @@ function BrowsePanel({
               type="button"
               key={tag}
               onClick={() => setQuery(tag)}
-              className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-white/75 transition hover:border-nebula-cyan/60 hover:text-white"
+              className="border border-white/15 bg-black px-3 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-ash-200 transition hover:border-signal-cyan/60 hover:text-white"
             >
               {tag}
             </button>
@@ -407,11 +405,11 @@ function BrowsePanel({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-2 py-2">
+      <div className="flex-1 overflow-y-auto">
         {error && (
-          <div className="m-2 rounded-xl border border-nebula-pink/40 bg-cosmos-900/60 px-4 py-3 text-sm text-white/80">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-nebula-pink">
-              Radio mirror error
+          <div className="m-3 border border-signal-red/40 bg-black px-4 py-3 text-sm text-white/85">
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-signal-red">
+              // mirror_error
             </p>
             <p>{error}</p>
           </div>
@@ -419,9 +417,9 @@ function BrowsePanel({
         {loading && stations.length === 0 ? (
           <Skeleton />
         ) : stations.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 px-6 py-8 text-center text-white/60">
-            <span className="text-3xl">📡</span>
-            <p>No station match. Coba kata kunci lain.</p>
+          <div className="flex flex-col items-center gap-2 px-6 py-8 text-center font-mono text-[10px] uppercase tracking-[0.22em] text-ash-300">
+            <span className="text-2xl">📡</span>
+            <p>no_signal — coba kata kunci lain</p>
           </div>
         ) : (
           <ul role="list">
@@ -464,11 +462,16 @@ function StationRow({
       transition={{ duration: 0.2, delay: Math.min(index * 0.012, 0.3) }}
       onClick={onClick}
       className={
-        "group mb-1 flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-left transition hover:bg-white/[0.04] " +
-        (isActive ? "bg-white/[0.05] ring-1 ring-nebula-cyan/60" : "")
+        "group flex w-full items-center gap-3 border-b border-white/[0.05] px-4 py-2.5 text-left transition hover:bg-white/[0.03] " +
+        (isActive ? "bg-white/[0.05]" : "")
+      }
+      style={
+        isActive
+          ? { boxShadow: "inset 2px 0 0 0 #19f5ff" }
+          : undefined
       }
     >
-      <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-cosmos-700">
+      <div className="relative h-10 w-10 shrink-0 overflow-hidden border border-white/10 bg-black">
         {station.favicon ? (
           <img
             src={station.favicon}
@@ -478,30 +481,30 @@ function StationRow({
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).style.display = "none";
             }}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover grayscale"
           />
         ) : null}
-        <div
+        <span
           aria-hidden
-          className="absolute inset-0 bg-gradient-to-br from-nebula-purple/40 to-nebula-cyan/40 opacity-60"
+          className="absolute inset-0 bg-gradient-to-br from-black/0 to-black/60"
         />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-white/90">
+        <p className="truncate text-sm font-medium text-white">
           {station.name}
         </p>
-        <p className="truncate font-mono text-[10px] text-white/45">
+        <p className="truncate font-mono text-[10px] uppercase tracking-[0.16em] text-ash-300">
           {formatStationMeta(station)}
         </p>
       </div>
-      <span className="shrink-0 font-mono text-[10px] text-white/40">
+      <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.22em] text-ash-400">
         ♥ {formatVotes(station.votes)}
       </span>
       <span
         aria-hidden
-        className="text-white/30 transition group-hover:translate-x-0.5 group-hover:text-white"
+        className="font-mono text-[10px] text-white/30 transition group-hover:translate-x-0.5 group-hover:text-signal-cyan"
       >
-        ▶
+        »
       </span>
     </motion.button>
   );
@@ -526,7 +529,7 @@ function IconButton({
       onClick={onClick}
       title={title}
       disabled={disabled}
-      className="rounded-full border border-white/10 bg-white/[0.04] p-2 text-white/80 transition hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+      className="border border-white/15 bg-black p-2 text-white/85 transition hover:border-signal-cyan/60 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
     >
       {children}
     </button>
@@ -540,8 +543,7 @@ function Equalizer({ active }: { active: boolean }): React.ReactElement {
         <span
           key={i}
           className={
-            "w-1 rounded-full bg-gradient-to-t from-nebula-cyan to-nebula-pink " +
-            (active ? "animate-eq" : "")
+            "w-1 bg-signal-cyan " + (active ? "animate-eq" : "")
           }
           style={{
             height: active ? "100%" : "20%",
@@ -557,7 +559,7 @@ function VolumeIcon({ volume }: { volume: number }): React.ReactElement {
   const muted = volume <= 0.001;
   return (
     <svg
-      className="h-4 w-4 text-white/55"
+      className="h-3.5 w-3.5 text-ash-300"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -581,7 +583,7 @@ function VolumeIcon({ volume }: { volume: number }): React.ReactElement {
 function SearchIcon(): React.ReactElement {
   return (
     <svg
-      className="h-4 w-4 shrink-0 text-white/40"
+      className="h-3.5 w-3.5 shrink-0 text-ash-300"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -597,16 +599,16 @@ function SearchIcon(): React.ReactElement {
 
 function Skeleton(): React.ReactElement {
   return (
-    <div className="space-y-1.5 p-2">
+    <div className="space-y-1.5 p-3">
       {Array.from({ length: 5 }).map((_, i) => (
         <div
           key={i}
-          className="flex items-center gap-3 rounded-xl px-3 py-2"
+          className="flex items-center gap-3 border border-white/[0.05] px-3 py-2"
         >
-          <div className="h-10 w-10 animate-pulse rounded-lg bg-white/10" />
+          <div className="h-10 w-10 animate-pulse bg-white/[0.06]" />
           <div className="flex-1 space-y-1">
-            <div className="h-3 w-2/3 animate-pulse rounded bg-white/10" />
-            <div className="h-2 w-1/3 animate-pulse rounded bg-white/10" />
+            <div className="h-3 w-2/3 animate-pulse bg-white/[0.06]" />
+            <div className="h-2 w-1/3 animate-pulse bg-white/[0.06]" />
           </div>
         </div>
       ))}
@@ -617,15 +619,15 @@ function Skeleton(): React.ReactElement {
 function statusLabel(status: RadioStatus): string {
   switch (status) {
     case "playing":
-      return "On air";
+      return "on_air";
     case "loading":
-      return "Tuning";
+      return "tuning";
     case "paused":
-      return "Paused";
+      return "paused";
     case "error":
-      return "Off air";
+      return "off_air";
     default:
-      return "Standby";
+      return "standby";
   }
 }
 

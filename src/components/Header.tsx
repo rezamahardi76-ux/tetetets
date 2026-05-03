@@ -4,73 +4,125 @@ interface HeaderProps {
   lastUpdated: Date | null;
   loading: boolean;
   onRefresh: () => void;
+  events: number;
+  radioRegions: number;
 }
 
+/**
+ * Top brutalist nav strip. Pure black bg, monospace nav, single accent dot,
+ * status pill on the right. Inspired by Nexus / Synex style references.
+ */
 export function Header({
   lastUpdated,
   loading,
   onRefresh,
+  events,
+  radioRegions,
 }: HeaderProps): React.ReactElement {
   return (
-    <header className="relative z-30 px-4 pt-4 sm:px-6 sm:pt-6">
+    <header className="relative z-30">
+      {/* feed banner */}
+      <div className="border-b border-white/[0.08] bg-black/90 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-4 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-ash-300 sm:px-6">
+          <span className="flex items-center gap-2">
+            <span
+              className={
+                "inline-block h-1.5 w-1.5 rounded-full " +
+                (loading ? "bg-signal-amber" : "bg-signal-cyan animate-pulse")
+              }
+            />
+            // astra_feed {loading ? "syncing" : "active"}
+            <span className="hidden text-white/55 sm:inline">
+              — events::{events.toString().padStart(3, "0")}
+            </span>
+            <span className="hidden text-white/55 md:inline">
+              — radio_regions::{radioRegions}
+            </span>
+          </span>
+          <span className="hidden text-white/55 sm:inline">
+            {lastUpdated
+              ? `synced ${formatRelative(lastUpdated)}`
+              : loading
+                ? "establishing link…"
+                : "idle"}
+          </span>
+        </div>
+      </div>
+
+      {/* nav row */}
       <motion.div
-        initial={{ y: -32, opacity: 0 }}
+        initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className="glass-strong relative flex flex-col items-start justify-between gap-3 overflow-hidden rounded-2xl px-4 py-3 sm:flex-row sm:items-center sm:px-6 sm:py-4"
+        className="border-b border-white/[0.06]"
       >
-        <div className="flex items-center gap-3">
-          <LogoMark />
-          <div>
-            <h1 className="font-display text-lg font-semibold tracking-wide sm:text-xl">
-              <span className="text-gradient">ASTRA</span>{" "}
-              <span className="text-white/80">· Earth Pulse</span>
-            </h1>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/40 sm:text-[11px]">
-              Live planetary events · NASA EONET v3
-            </p>
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex items-center gap-3">
+            <LogoMark />
+            <div className="leading-tight">
+              <p className="font-display text-base font-semibold tracking-[0.05em] text-white sm:text-lg">
+                ASTRA
+              </p>
+              <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-ash-300 sm:text-[10px]">
+                earth_pulse_v2.4
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <StatusPill loading={loading} lastUpdated={lastUpdated} />
+          <nav className="hidden items-center gap-7 md:flex">
+            <NavLink href="#globe">Globe</NavLink>
+            <NavLink href="#radio-grid">Radio</NavLink>
+            <NavLink href="#feed">Feed</NavLink>
+            <NavLink href="#protocol">Protocol</NavLink>
+          </nav>
+
           <button
             type="button"
             onClick={onRefresh}
             disabled={loading}
-            className="group relative flex items-center gap-2 overflow-hidden rounded-full border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-medium uppercase tracking-wider text-white/85 transition hover:border-nebula-cyan/60 hover:text-white disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:text-sm"
+            className="group inline-flex items-center gap-2 border border-white/15 bg-white/[0.02] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.22em] text-white/85 transition hover:border-signal-cyan/60 hover:bg-white/[0.05] hover:text-white disabled:cursor-not-allowed disabled:opacity-60 sm:px-4"
           >
-            <span
-              aria-hidden
-              className="absolute inset-0 -z-10 bg-cosmic-gradient opacity-0 transition group-hover:opacity-30"
-            />
             <RefreshIcon spinning={loading} />
-            Refresh
+            <span className="hidden sm:inline">resync</span>
+            <span className="sm:hidden">↻</span>
+            <span aria-hidden className="text-signal-cyan">»</span>
           </button>
         </div>
-
-        {/* Animated scan line */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-0 overflow-hidden rounded-2xl"
-        >
-          <span className="absolute -inset-x-2 h-px animate-scan bg-gradient-to-r from-transparent via-nebula-cyan/60 to-transparent" />
-        </span>
       </motion.div>
     </header>
   );
 }
 
+function NavLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}): React.ReactElement {
+  return (
+    <a
+      href={href}
+      className="group relative font-mono text-[11px] uppercase tracking-[0.22em] text-ash-200 transition hover:text-white"
+    >
+      <span className="relative z-10">{children}</span>
+      <span
+        aria-hidden
+        className="absolute inset-x-0 -bottom-1 h-px origin-left scale-x-0 bg-signal-cyan transition-transform duration-300 group-hover:scale-x-100"
+      />
+    </a>
+  );
+}
+
 function LogoMark(): React.ReactElement {
   return (
-    <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cosmic-gradient bg-[length:200%_200%] shadow-glow animate-gradientShift sm:h-11 sm:w-11">
-      <span className="absolute inset-0.5 rounded-full bg-cosmos-900/80" />
+    <div className="relative flex h-9 w-9 shrink-0 items-center justify-center border border-white/15 bg-black sm:h-10 sm:w-10">
       <svg
         viewBox="0 0 32 32"
-        className="relative h-5 w-5 text-white"
+        className="h-5 w-5 text-white"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.4"
         strokeLinecap="round"
       >
         <circle cx="16" cy="16" r="9" />
@@ -79,41 +131,10 @@ function LogoMark(): React.ReactElement {
         <path d="M16 4 C 10 10, 10 22, 16 28" />
         <circle cx="22" cy="9" r="1.6" fill="currentColor" />
       </svg>
-    </div>
-  );
-}
-
-function StatusPill({
-  loading,
-  lastUpdated,
-}: {
-  loading: boolean;
-  lastUpdated: Date | null;
-}): React.ReactElement {
-  const text = loading
-    ? "syncing"
-    : lastUpdated
-      ? `synced ${formatRelative(lastUpdated)}`
-      : "idle";
-  return (
-    <div className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-white/70 sm:flex">
-      <span className="relative inline-flex h-2 w-2">
-        <span
-          className={
-            "absolute inline-flex h-full w-full rounded-full " +
-            (loading
-              ? "animate-ping bg-nebula-pink/80"
-              : "bg-nebula-cyan/90 shadow-glow-cyan")
-          }
-        />
-        <span
-          className={
-            "relative inline-flex h-2 w-2 rounded-full " +
-            (loading ? "bg-nebula-pink" : "bg-nebula-cyan")
-          }
-        />
-      </span>
-      {text}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 border border-signal-cyan/0 transition group-hover:border-signal-cyan/50"
+      />
     </div>
   );
 }
@@ -125,7 +146,7 @@ function RefreshIcon({
 }): React.ReactElement {
   return (
     <svg
-      className={spinning ? "h-4 w-4 animate-spin" : "h-4 w-4"}
+      className={spinning ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -149,5 +170,5 @@ function formatRelative(date: Date): string {
   if (min < 60) return `${min}m ago`;
   const hr = Math.floor(min / 60);
   if (hr < 24) return `${hr}h ago`;
-  return date.toLocaleString();
+  return date.toUTCString();
 }
