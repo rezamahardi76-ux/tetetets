@@ -59,7 +59,13 @@ export function Hero({ progress }: HeroProps) {
         </h1>
 
         {/* Subheading */}
-        <p className="mx-auto mt-7 max-w-[760px] text-[17px] font-light leading-[1.65] tracking-[0.005em] text-white/[0.78] sm:text-[19px]">
+        <p
+          className="mx-auto mt-7 max-w-[760px] text-[17px] font-light leading-[1.65] tracking-[0.005em] text-white/[0.85] sm:text-[19px]"
+          style={{
+            textShadow:
+              '0 2px 24px rgba(4,5,11,0.85), 0 0 12px rgba(4,5,11,0.6)',
+          }}
+        >
           An immersive interstellar AI experience blending cinematic
           storytelling, futuristic technology, and limitless digital
           exploration.

@@ -149,12 +149,12 @@ export function CinematicBackground({ progress }: CinematicBackgroundProps) {
         }}
       />
 
-      {/* Radial vignette */}
+      {/* Radial vignette — darker corners (~65% at edges), soft center visibility */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(120% 80% at 50% 50%, rgba(4,5,11,0) 38%, rgba(4,5,11,0.55) 80%, rgba(4,5,11,0.85) 100%)',
+            'radial-gradient(120% 80% at 50% 50%, rgba(4,5,11,0) 30%, rgba(4,5,11,0.18) 55%, rgba(4,5,11,0.55) 80%, rgba(4,5,11,0.85) 100%)',
         }}
       />
 
